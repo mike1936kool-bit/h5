@@ -1,0 +1,1152 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>一封来自西安2030年的明信片</title>
+  <meta name="description" content="《一封来自西安2030年的明信片》H5">
+  <style>
+    :root {
+      --night: #122033;
+      --ink: #4a2e1f;
+      --ink-soft: rgba(74, 46, 31, 0.76);
+      --paper: #fff6ea;
+      --paper-2: #fffaf2;
+      --paper-line: rgba(112, 74, 54, 0.12);
+      --terracotta: #c85a39;
+      --vermillion: #d94d42;
+      --gold: #d6a650;
+      --jade: #5fae95;
+      --teal: #4e98b8;
+      --sky: #b9e0ee;
+      --shadow: 0 24px 56px rgba(36, 21, 13, 0.18);
+      --hero-shadow: 0 24px 72px rgba(6, 11, 20, 0.34);
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html {
+      scroll-behavior: smooth;
+    }
+
+    body {
+      margin: 0;
+      color: #fff8ef;
+      font-family: "Georgia", "STKaiti", "KaiTi", serif;
+      background:
+        radial-gradient(circle at 12% 0%, rgba(255, 220, 154, 0.42), transparent 24%),
+        radial-gradient(circle at 88% 10%, rgba(132, 223, 227, 0.3), transparent 24%),
+        linear-gradient(180deg, #eef6fb 0%, #dceef4 18%, #c9e5df 38%, #f8ddb7 70%, #fff1dd 100%);
+      overflow-x: hidden;
+    }
+
+    body::before,
+    body::after {
+      content: "";
+      position: fixed;
+      pointer-events: none;
+      z-index: 0;
+      filter: blur(12px);
+    }
+
+    body::before {
+      width: 260px;
+      height: 260px;
+      top: -80px;
+      right: -70px;
+      background: radial-gradient(circle, rgba(255, 189, 83, 0.24), transparent 70%);
+    }
+
+    body::after {
+      width: 260px;
+      height: 260px;
+      bottom: 8%;
+      left: -80px;
+      background: radial-gradient(circle, rgba(95, 174, 149, 0.2), transparent 70%);
+    }
+
+    .loading {
+      position: fixed;
+      inset: 0;
+      z-index: 50;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background:
+        linear-gradient(180deg, rgba(245, 251, 255, 0.9), rgba(254, 242, 223, 0.92)),
+        radial-gradient(circle at 18% 10%, rgba(255, 219, 145, 0.38), transparent 20%),
+        radial-gradient(circle at 82% 12%, rgba(116, 210, 228, 0.24), transparent 18%);
+      transition: opacity 0.7s ease, visibility 0.7s ease;
+    }
+
+    .loading.is-hidden {
+      opacity: 0;
+      visibility: hidden;
+    }
+
+    .loading-card {
+      width: min(82vw, 320px);
+      padding: 28px 22px;
+      border-radius: 28px;
+      text-align: center;
+      backdrop-filter: blur(10px);
+      background: rgba(96, 108, 128, 0.78);
+      border: 1px solid rgba(255, 255, 255, 0.22);
+      box-shadow: 0 20px 56px rgba(95, 78, 56, 0.18);
+    }
+
+    .loading-stamp,
+    .stamp {
+      display: grid;
+      place-items: center;
+      color: #fff4ea;
+      text-align: center;
+      background: linear-gradient(135deg, var(--terracotta), #8e2f1b);
+      border: 2px dashed rgba(255, 236, 217, 0.66);
+      animation: float 4.4s ease-in-out infinite;
+    }
+
+    .loading-stamp {
+      width: 88px;
+      height: 88px;
+      margin: 0 auto 16px;
+      border-radius: 24px;
+      transform: rotate(8deg);
+    }
+
+    .loading-stamp strong,
+    .stamp strong {
+      display: block;
+      font-size: 24px;
+      line-height: 1;
+      margin-bottom: 4px;
+    }
+
+    .loading-card h1 {
+      margin: 0 0 10px;
+      font-size: 28px;
+      line-height: 1.2;
+      color: #fff7ef;
+    }
+
+    .loading-card p {
+      margin: 0;
+      font-size: 14px;
+      line-height: 1.8;
+      color: rgba(255, 247, 238, 0.88);
+    }
+
+    .loading-bar {
+      height: 4px;
+      margin-top: 18px;
+      border-radius: 999px;
+      overflow: hidden;
+      background: rgba(255, 255, 255, 0.14);
+    }
+
+    .loading-bar span {
+      display: block;
+      width: 0;
+      height: 100%;
+      border-radius: inherit;
+      background: linear-gradient(90deg, #ffe2a0, #7ed7e9);
+      animation: loading 2s ease forwards;
+    }
+
+    .progress {
+      position: fixed;
+      top: 50%;
+      right: 10px;
+      z-index: 15;
+      transform: translateY(-50%);
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .progress span {
+      width: 8px;
+      height: 20px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.26);
+      transition: transform 0.3s ease, background 0.3s ease;
+    }
+
+    .progress span.active {
+      background: linear-gradient(180deg, #ffe39a, #73d6ea);
+      transform: scale(1.08);
+    }
+
+    .story {
+      position: relative;
+      z-index: 1;
+      scroll-snap-type: y mandatory;
+    }
+
+    .page {
+      min-height: 100vh;
+      padding: 24px 16px 32px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      scroll-snap-align: start;
+      scroll-snap-stop: always;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .page::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      background:
+        radial-gradient(circle at 12% 14%, rgba(255, 228, 172, 0.24), transparent 18%),
+        radial-gradient(circle at 90% 80%, rgba(94, 173, 149, 0.16), transparent 18%);
+    }
+
+    .postcard {
+      position: relative;
+      width: min(100%, 430px);
+      background:
+        linear-gradient(180deg, rgba(255, 250, 243, 0.96), rgba(255, 244, 232, 0.96));
+      color: var(--ink);
+      border-radius: 30px;
+      padding: 18px;
+      box-shadow: var(--shadow);
+      border: 1px solid rgba(255, 255, 255, 0.6);
+      opacity: 0;
+      transform: translateY(30px) rotate(-1deg);
+      transition: opacity 0.8s ease, transform 0.8s ease;
+    }
+
+    .page.is-visible .postcard {
+      opacity: 1;
+      transform: translateY(0) rotate(0deg);
+    }
+
+    .postcard::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      border-radius: inherit;
+      pointer-events: none;
+      background:
+        linear-gradient(145deg, rgba(255, 255, 255, 0.38), transparent 36%),
+        repeating-linear-gradient(
+          180deg,
+          transparent 0,
+          transparent 32px,
+          rgba(112, 74, 54, 0.04) 32px,
+          rgba(112, 74, 54, 0.04) 33px
+        );
+      mix-blend-mode: multiply;
+    }
+
+    .hero-page {
+      padding-top: 36px;
+      padding-bottom: 36px;
+    }
+
+    .hero-postcard {
+      background:
+        linear-gradient(180deg, rgba(255, 245, 232, 0.96), rgba(255, 239, 220, 0.96));
+      color: var(--ink);
+      border: 1px solid rgba(255, 255, 255, 0.56);
+      box-shadow: 0 24px 72px rgba(60, 39, 26, 0.22);
+      overflow: hidden;
+      padding-top: 22px;
+    }
+
+    .hero-photo,
+    .photo {
+      position: relative;
+      overflow: hidden;
+      border-radius: 22px;
+      background-size: cover;
+      background-position: center;
+      box-shadow: 0 14px 28px rgba(44, 24, 15, 0.14);
+    }
+
+    .hero-photo {
+      height: 210px;
+      background-image:
+        linear-gradient(180deg, rgba(248, 239, 224, 0.04), rgba(21, 36, 56, 0.14)),
+        url("./assets/xian-2030-hero.png");
+      margin-bottom: 0;
+      transform: rotate(-1deg);
+      border: 8px solid #fff9f0;
+      border-bottom-width: 24px;
+    }
+
+    .photo {
+      height: 220px;
+      margin-bottom: 16px;
+      transform: rotate(-1.2deg);
+      border: 10px solid #fff9f0;
+      border-bottom-width: 28px;
+    }
+
+    .photo::before,
+    .photo::after,
+    .hero-photo::before,
+    .hero-photo::after {
+      content: "";
+      position: absolute;
+      width: 68px;
+      height: 18px;
+      background: linear-gradient(180deg, rgba(255, 231, 172, 0.82), rgba(224, 195, 139, 0.76));
+      box-shadow: 0 4px 8px rgba(76, 54, 27, 0.14);
+      z-index: 2;
+      opacity: 0.86;
+    }
+
+    .photo::before,
+    .hero-photo::before {
+      top: 12px;
+      left: 14px;
+      transform: rotate(-14deg);
+    }
+
+    .photo::after,
+    .hero-photo::after {
+      top: 12px;
+      right: 14px;
+      transform: rotate(16deg);
+    }
+
+    .hero-photo::before,
+    .hero-photo::after {
+      width: 74px;
+    }
+
+    .stamp {
+      position: absolute;
+      top: 22px;
+      right: 22px;
+      width: 92px;
+      height: 92px;
+      border-radius: 24px;
+      transform: rotate(8deg);
+    }
+
+    .eyebrow {
+      margin: 0 0 10px;
+      font-size: 12px;
+      letter-spacing: 0.18em;
+      text-transform: uppercase;
+      color: rgba(255, 246, 234, 0.74);
+    }
+
+    .paper-eyebrow {
+      color: rgba(74, 46, 31, 0.46);
+    }
+
+    .hero-eyebrow {
+      color: rgba(74, 46, 31, 0.46);
+    }
+
+    h1,
+    h2,
+    h3,
+    p {
+      margin: 0;
+    }
+
+    .script,
+    .handwritten {
+      font-family: "STXingkai", "KaiTi", "Segoe Print", "Brush Script MT", cursive;
+    }
+
+    .hero-title {
+      max-width: 7em;
+      font-size: clamp(40px, 9vw, 54px);
+      line-height: 1.05;
+      margin-bottom: 14px;
+    }
+
+    .hero-copy,
+    .copy,
+    .route,
+    .note {
+      line-height: 1.9;
+    }
+
+    .hero-copy {
+      font-size: 16px;
+      color: var(--ink-soft);
+    }
+
+    .swipe {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      margin-top: 22px;
+      font-size: 13px;
+      color: rgba(74, 46, 31, 0.64);
+    }
+
+    .swipe::before {
+      content: "";
+      width: 32px;
+      height: 1px;
+      background: currentColor;
+    }
+
+    .envelope {
+      position: relative;
+      margin-bottom: 18px;
+      padding: 16px 16px 18px;
+      border-radius: 26px;
+      background:
+        linear-gradient(180deg, #fff9ef 0%, #f4e3cb 100%);
+      border: 1px solid rgba(112, 74, 54, 0.1);
+      box-shadow: 0 14px 30px rgba(85, 57, 37, 0.12);
+    }
+
+    .envelope::before {
+      content: "";
+      position: absolute;
+      inset: auto 16px 0;
+      height: 46%;
+      background: linear-gradient(180deg, rgba(240, 196, 138, 0.42), rgba(227, 178, 121, 0.74));
+      clip-path: polygon(0 0, 50% 62%, 100% 0, 100% 100%, 0 100%);
+      border-bottom-left-radius: 20px;
+      border-bottom-right-radius: 20px;
+      z-index: 0;
+    }
+
+    .envelope::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background:
+        linear-gradient(135deg, rgba(255, 255, 255, 0.38), transparent 42%),
+        radial-gradient(circle at 82% 16%, rgba(126, 214, 236, 0.16), transparent 22%);
+      border-radius: inherit;
+      pointer-events: none;
+    }
+
+    .envelope-top {
+      position: relative;
+      z-index: 1;
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 14px;
+    }
+
+    .envelope-mark {
+      color: rgba(74, 46, 31, 0.48);
+      font-size: 12px;
+      letter-spacing: 0.16em;
+      text-transform: uppercase;
+    }
+
+    .envelope-sticker {
+      padding: 7px 12px;
+      border-radius: 999px;
+      background: rgba(95, 174, 149, 0.12);
+      color: #4d927e;
+      font-size: 12px;
+      letter-spacing: 0.08em;
+    }
+
+    .envelope-address {
+      position: relative;
+      z-index: 1;
+      padding: 16px 14px;
+      border-radius: 20px;
+      background: rgba(255, 250, 243, 0.78);
+      border: 1px dashed rgba(112, 74, 54, 0.16);
+      margin-bottom: 14px;
+    }
+
+    .letter-sheet {
+      position: relative;
+      z-index: 1;
+      margin: 0 auto 14px;
+      width: calc(100% - 12px);
+      padding: 14px 14px 12px;
+      border-radius: 18px;
+      background:
+        linear-gradient(180deg, #fffdf8 0%, #fff7ec 100%);
+      border: 1px solid rgba(112, 74, 54, 0.1);
+      box-shadow: 0 10px 20px rgba(95, 70, 47, 0.1);
+    }
+
+    .letter-sheet::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      border-radius: inherit;
+      background:
+        repeating-linear-gradient(
+          180deg,
+          transparent 0,
+          transparent 30px,
+          rgba(115, 173, 188, 0.1) 30px,
+          rgba(115, 173, 188, 0.1) 31px
+        );
+      pointer-events: none;
+    }
+
+    .letter-sheet::after {
+      content: "";
+      position: absolute;
+      left: 14px;
+      top: 0;
+      bottom: 0;
+      width: 2px;
+      background: rgba(217, 77, 66, 0.12);
+    }
+
+    .letter-head {
+      position: relative;
+      z-index: 1;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 12px;
+      padding-left: 14px;
+    }
+
+    .letter-date {
+      font-size: 12px;
+      color: rgba(74, 46, 31, 0.52);
+      letter-spacing: 0.08em;
+    }
+
+    .letter-badge {
+      padding: 6px 10px;
+      border-radius: 999px;
+      font-size: 12px;
+      color: #4d927e;
+      background: rgba(95, 174, 149, 0.12);
+    }
+
+    .letter-lines {
+      position: relative;
+      z-index: 1;
+      padding-left: 28px;
+      margin-bottom: 14px;
+    }
+
+    .letter-lines p + p {
+      margin-top: 10px;
+    }
+
+    .letter-lines .to-line {
+      font-size: 14px;
+      color: rgba(74, 46, 31, 0.58);
+    }
+
+    .letter-lines .to-name {
+      font-size: 28px;
+      color: #7a2d1c;
+      line-height: 1.22;
+    }
+
+    .letter-lines .from-line {
+      font-size: 14px;
+      color: #4d927e;
+    }
+
+    .envelope-address p + p {
+      margin-top: 8px;
+    }
+
+    .to-line {
+      font-size: 14px;
+      color: rgba(74, 46, 31, 0.6);
+    }
+
+    .to-name {
+      font-size: 26px;
+      color: #7a2d1c;
+      line-height: 1.25;
+    }
+
+    .from-line {
+      font-size: 14px;
+      color: #4d927e;
+    }
+
+    .hero-note {
+      position: relative;
+      z-index: 1;
+    }
+
+    .section-top {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 12px;
+    }
+
+    .tag {
+      padding: 6px 12px;
+      border-radius: 999px;
+      background: rgba(200, 90, 57, 0.1);
+      color: var(--terracotta);
+      font-size: 12px;
+      letter-spacing: 0.08em;
+    }
+
+    .page-no {
+      font-size: 34px;
+      line-height: 1;
+      color: rgba(200, 90, 57, 0.16);
+    }
+
+    .title {
+      font-size: 31px;
+      line-height: 1.12;
+      margin-bottom: 12px;
+      color: #6e2c1e;
+    }
+
+    .copy {
+      font-size: 15px;
+      color: var(--ink-soft);
+    }
+
+    .route {
+      display: grid;
+      gap: 8px;
+      margin-top: 14px;
+      padding-top: 12px;
+      border-top: 1px dashed rgba(112, 74, 54, 0.2);
+      font-size: 14px;
+      color: var(--ink-soft);
+    }
+
+    .route div {
+      display: flex;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .route span:first-child {
+      color: rgba(74, 46, 31, 0.54);
+    }
+
+    .counter-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 10px;
+      margin-top: 16px;
+    }
+
+    .counter {
+      min-height: 110px;
+      padding: 14px 12px;
+      border-radius: 18px;
+      background:
+        linear-gradient(180deg, rgba(255, 255, 255, 0.72), rgba(248, 235, 221, 0.92));
+      border: 1px solid rgba(112, 74, 54, 0.08);
+      text-align: center;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+    }
+
+    .counter-value {
+      display: block;
+      margin-bottom: 8px;
+      font-size: 33px;
+      line-height: 1;
+      color: #8c2e1d;
+      font-variant-numeric: tabular-nums;
+      text-shadow: 0 1px 0 rgba(255, 255, 255, 0.35);
+    }
+
+    .counter-label {
+      font-size: 12px;
+      line-height: 1.65;
+      color: rgba(74, 46, 31, 0.68);
+    }
+
+    .note {
+      position: relative;
+      margin-top: 14px;
+      padding: 16px 14px 14px 18px;
+      border-radius: 18px;
+      background: var(--paper-2);
+      border: 1px solid var(--paper-line);
+      font-size: 14px;
+      color: var(--ink-soft);
+    }
+
+    .note::before {
+      content: "";
+      position: absolute;
+      left: 12px;
+      top: 14px;
+      bottom: 14px;
+      width: 1px;
+      background: linear-gradient(180deg, rgba(201, 91, 58, 0.3), transparent);
+    }
+
+    .note p {
+      padding-left: 12px;
+    }
+
+    .hand-line {
+      margin-top: 14px;
+      font-size: 22px;
+      color: var(--jade);
+      line-height: 1.45;
+    }
+
+    .share-page {
+      background:
+        linear-gradient(180deg, rgba(255, 246, 226, 0.18), rgba(255, 242, 216, 0.34)),
+        linear-gradient(180deg, rgba(126, 214, 236, 0.08), transparent 44%);
+    }
+
+    .share-photo {
+      background-image:
+        linear-gradient(180deg, rgba(10, 16, 24, 0.08), rgba(10, 16, 24, 0.28)),
+        url("./assets/xian-2030-hero.png");
+    }
+
+    .share-actions {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 10px;
+      margin-top: 18px;
+    }
+
+    .btn {
+      appearance: none;
+      border: 0;
+      border-radius: 999px;
+      padding: 14px 16px;
+      font: inherit;
+      font-size: 14px;
+      cursor: pointer;
+      transition: transform 0.25s ease, box-shadow 0.25s ease;
+    }
+
+    .btn-primary {
+      color: #fff8f0;
+      background: linear-gradient(135deg, var(--terracotta), #8d2f1c);
+      box-shadow: 0 14px 24px rgba(141, 47, 28, 0.24);
+    }
+
+    .btn-secondary {
+      color: #8d2f1c;
+      background: rgba(201, 91, 58, 0.08);
+      border: 1px solid rgba(201, 91, 58, 0.12);
+    }
+
+    .btn:hover,
+    .btn:active {
+      transform: translateY(-2px);
+    }
+
+    .share-tip {
+      margin-top: 12px;
+      font-size: 12px;
+      line-height: 1.7;
+      color: rgba(74, 46, 31, 0.54);
+    }
+
+    .footer-note {
+      margin-top: 12px;
+      font-size: 13px;
+      color: rgba(74, 46, 31, 0.56);
+    }
+
+    .photo-economy {
+      background-image: url("./assets/page-economy.png");
+    }
+
+    .photo-innovation {
+      background-image: url("./assets/page-innovation.png");
+    }
+
+    .photo-openness {
+      background-image: url("./assets/page-openness.png");
+    }
+
+    .photo-ecology {
+      background-image: url("./assets/page-ecology.png");
+    }
+
+    .photo-happiness {
+      background-image: url("./assets/page-happiness.png");
+    }
+
+    @keyframes float {
+      0%, 100% { transform: rotate(8deg) translateY(0); }
+      50% { transform: rotate(6deg) translateY(-8px); }
+    }
+
+    @keyframes loading {
+      from { width: 0; }
+      to { width: 100%; }
+    }
+
+    @media (max-width: 380px) {
+      .counter-grid,
+      .share-actions {
+        grid-template-columns: 1fr;
+      }
+
+      .title {
+        font-size: 28px;
+      }
+
+      .hero-title {
+        font-size: 38px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="loading" id="loading">
+    <div class="loading-card">
+      <div class="loading-stamp">
+        <div>
+          <strong>2030</strong>
+          西安来信
+        </div>
+      </div>
+      <h1 class="script">一封来自西安2030年的明信片</h1>
+      <p>正在拆开这封未来明信片，请稍候片刻。</p>
+      <div class="loading-bar"><span></span></div>
+    </div>
+  </div>
+
+  <div class="progress" id="progress" aria-hidden="true"></div>
+
+  <main class="story" id="top">
+    <section class="page hero-page" data-page="封面">
+      <article class="postcard hero-postcard">
+        <div class="stamp">
+          <div>
+            <strong>2030</strong>
+            西安寄出
+          </div>
+        </div>
+        <div class="envelope">
+          <div class="envelope-top">
+            <span class="envelope-mark">FUTURE MAIL / XI'AN</span>
+            <span class="envelope-sticker">已投递</span>
+          </div>
+          <div class="letter-sheet">
+            <div class="letter-head">
+              <span class="letter-date">2030. XI'AN</span>
+              <span class="letter-badge">未来来信</span>
+            </div>
+            <div class="letter-lines">
+              <p class="to-line">TO</p>
+              <p class="to-name script">此刻的我们</p>
+              <p class="from-line">FROM 2030年的西安</p>
+            </div>
+            <div class="hero-photo"></div>
+          </div>
+        </div>
+        <div class="hero-note">
+          <p class="eyebrow hero-eyebrow">HANDWRITTEN ENVELOPE / OPEN IT</p>
+          <h1 class="hero-title script">一封来自西安2030年的明信片</h1>
+          <p class="hero-copy">
+            近日，西安市印发《西安市国民经济和社会发展第十五个五年规划纲要》，
+            确定了接下来五年奋斗目标。如果从2030年的西安寄来一封手写来信，
+            它会给我们什么惊喜？一起拆开看看。
+          </p>
+          <div class="swipe">向上翻页，拆开这封未来来信</div>
+        </div>
+      </article>
+    </section>
+
+    <section class="page" data-page="经济">
+      <article class="postcard">
+        <div class="photo photo-economy"></div>
+        <div class="section-top">
+          <span class="tag">第一站 / 经济实力更强</span>
+          <span class="page-no script">01</span>
+        </div>
+        <p class="eyebrow paper-eyebrow">A STRONGER XI'AN</p>
+        <h2 class="title script">把硬核实力写进城市坐标</h2>
+        <p class="copy">
+          建设一个经济实力更强的西安，意味着这座城市不仅要跑得快，还要站得稳、走得远。
+          到2030年，西安将用更加厚实的产业底盘和更强劲的增长曲线，为西部经济中心建设打开更大空间。
+        </p>
+        <div class="counter-grid">
+          <div class="counter">
+            <span class="counter-value" data-count="5.5" data-decimals="1" data-suffix="%">0</span>
+            <span class="counter-label">GDP年均增长左右</span>
+          </div>
+          <div class="counter">
+            <span class="counter-value" data-count="1.8" data-decimals="1" data-suffix="万亿">0</span>
+            <span class="counter-label">2030年GDP达到</span>
+          </div>
+          <div class="counter">
+            <span class="counter-value" data-count="2" data-decimals="0" data-suffix="万亿">0</span>
+            <span class="counter-label">力争突破</span>
+          </div>
+          <div class="counter">
+            <span class="counter-value" data-count="20" data-decimals="0" data-suffix="%">0</span>
+            <span class="counter-label">工业增加值占GDP比重</span>
+          </div>
+        </div>
+        <div class="note">
+          <p>制造业总产值力争突破1.5万亿元，这是一座顶尖城市向上跃升时最有分量的硬核注脚。</p>
+        </div>
+      </article>
+    </section>
+
+    <section class="page" data-page="创新">
+      <article class="postcard">
+        <div class="photo photo-innovation"></div>
+        <div class="section-top">
+          <span class="tag">第二站 / 创新活力更足</span>
+          <span class="page-no script">02</span>
+        </div>
+        <p class="eyebrow paper-eyebrow">AN INNOVATIVE XI'AN</p>
+        <h2 class="title script">让创新成为最鲜明的城市气质</h2>
+        <p class="copy">
+          建设一个创新活力更足的西安，不只是拥有更多实验室和平台，
+          更要让科技成果更快转化为现实生产力，让创新驱动发展真正走在全国前列。
+        </p>
+        <div class="counter-grid">
+          <div class="counter">
+            <span class="counter-value" data-count="5" data-decimals="0" data-suffix="%">0</span>
+            <span class="counter-label">研发经费投入年均增长</span>
+          </div>
+          <div class="counter">
+            <span class="counter-value" data-count="12" data-decimals="0" data-suffix="%">0</span>
+            <span class="counter-label">数字经济核心产业占GDP比重</span>
+          </div>
+        </div>
+        <div class="note">
+          <p>加力推进西安区域科技创新中心建设，集中力量突破一批关键核心技术，让实验室、校园与城市发展真正同频共振。</p>
+        </div>
+      </article>
+    </section>
+
+    <section class="page" data-page="开放">
+      <article class="postcard">
+        <div class="photo photo-openness"></div>
+        <div class="section-top">
+          <span class="tag">第三站 / 开放能级更高</span>
+          <span class="page-no script">03</span>
+        </div>
+        <p class="eyebrow paper-eyebrow">AN OPENER XI'AN</p>
+        <h2 class="title script">把西安写进更大的世界版图</h2>
+        <p class="copy">
+          建设一个开放能级更高的西安，既要通道更畅、贸易更活，也要文化更有影响力、城市更有传播力。
+          未来的西安，将在联通中增长，在交流中出彩。
+        </p>
+        <div class="counter-grid">
+          <div class="counter">
+            <span class="counter-value" data-count="6" data-decimals="0" data-suffix="%">0</span>
+            <span class="counter-label">货物和服务贸易总额年均增长</span>
+          </div>
+          <div class="counter">
+            <span class="counter-value" data-count="12" data-decimals="0" data-suffix="%">0</span>
+            <span class="counter-label">文化及相关产业占GDP比重</span>
+          </div>
+        </div>
+        <div class="note">
+          <p>加快建设中欧班列经济圈，对外交往中心地位更加凸显，也让西安更好发挥中华文化和中华文明重要展示窗口作用。</p>
+        </div>
+      </article>
+    </section>
+
+    <section class="page" data-page="生态">
+      <article class="postcard">
+        <div class="photo photo-ecology"></div>
+        <div class="section-top">
+          <span class="tag">第四站 / 生态环境更美</span>
+          <span class="page-no script">04</span>
+        </div>
+        <p class="eyebrow paper-eyebrow">A GREENER XI'AN</p>
+        <h2 class="title script">让诗意栖居成为生活日常</h2>
+        <p class="copy">
+          建设一个生态环境更美的西安，是守护秦岭、守护蓝天，也是优化能源结构、
+          调整生产生活方式，让绿色发展成为这座城市最温柔也最坚定的底色。
+        </p>
+        <div class="counter-grid">
+          <div class="counter">
+            <span class="counter-value" data-count="48.03" data-decimals="2" data-suffix="%">0</span>
+            <span class="counter-label">森林覆盖率保持在</span>
+          </div>
+          <div class="counter">
+            <span class="counter-value" data-count="4" data-decimals="0" data-suffix="大">0</span>
+            <span class="counter-label">加快推动结构调整</span>
+          </div>
+        </div>
+        <div class="note">
+          <p>持续打好蓝天、碧水、净土保卫战，如期实现碳达峰目标，让“推窗见绿、抬头见蓝、出门见景”成为日常。</p>
+        </div>
+      </article>
+    </section>
+
+    <section class="page" data-page="幸福">
+      <article class="postcard">
+        <div class="photo photo-happiness"></div>
+        <div class="section-top">
+          <span class="tag">第五站 / 幸福指数更高</span>
+          <span class="page-no script">05</span>
+        </div>
+        <p class="eyebrow paper-eyebrow">A WARMER XI'AN</p>
+        <h2 class="title script">把民生温度落在每一个细节里</h2>
+        <p class="copy">
+          建设一个幸福指数更高的西安，意味着公共服务更加普惠均衡，
+          教育、医疗、养老、就业和家庭关怀都更加可及，让发展成果更好惠及每一个人。
+        </p>
+        <div class="counter-grid">
+          <div class="counter">
+            <span class="counter-value" data-count="2" data-decimals="0" data-suffix="亿元+">0</span>
+            <span class="counter-label">每年创业担保不少于</span>
+          </div>
+          <div class="counter">
+            <span class="counter-value" data-count="10" data-decimals="0" data-suffix="所">0</span>
+            <span class="counter-label">建设特色高中左右</span>
+          </div>
+          <div class="counter">
+            <span class="counter-value" data-count="1020" data-decimals="0" data-suffix="万人">0</span>
+            <span class="counter-label">基本养老保险参保人数力争达到</span>
+          </div>
+          <div class="counter">
+            <span class="counter-value" data-count="500" data-decimals="0" data-suffix="个">0</span>
+            <span class="counter-label">新建向日葵亲子小屋</span>
+          </div>
+        </div>
+        <div class="note">
+          <p>学前教育普及普惠县全覆盖，职工医保逐步覆盖全体城乡居民参保人员，让人民生活更加幸福、更有温度。</p>
+        </div>
+      </article>
+    </section>
+
+    <section class="page share-page" data-page="分享">
+      <article class="postcard">
+        <div class="photo share-photo"></div>
+        <div class="section-top">
+          <span class="tag">落款 / 分享这张明信片</span>
+          <span class="page-no script">06</span>
+        </div>
+        <p class="eyebrow paper-eyebrow">XI'AN 2030 / SHARE THE CARD</p>
+        <h2 class="title script">把这张未来明信片转给更多人</h2>
+        <p class="copy">
+          这封明信片写下的，不只是一个个数据目标，
+          更是一座城市面向未来的信心与回答。2030年的西安，也许会把更多惊喜寄给今天的我们。
+        </p>
+        <div class="hand-line handwritten">“经济更强，创新更足，开放更高，生态更美，幸福更多。”</div>
+        <div class="share-actions">
+          <button class="btn btn-primary" id="shareBtn" type="button">分享这张明信片</button>
+          <button class="btn btn-secondary" id="restartBtn" type="button">再看一遍</button>
+        </div>
+        <div class="share-tip">若当前环境不支持系统分享，将自动复制标题与链接，方便转发。</div>
+        <div class="footer-note">2030年的西安 敬上</div>
+      </article>
+    </section>
+  </main>
+
+  <script>
+    const loading = document.getElementById("loading");
+    const pages = Array.from(document.querySelectorAll(".page"));
+    const progress = document.getElementById("progress");
+    const shareBtn = document.getElementById("shareBtn");
+    const restartBtn = document.getElementById("restartBtn");
+
+    pages.forEach((page, index) => {
+      const dot = document.createElement("span");
+      if (index === 0) dot.classList.add("active");
+      progress.appendChild(dot);
+    });
+
+    const dots = Array.from(progress.children);
+
+    function formatValue(value, decimals, suffix) {
+      return value.toFixed(decimals) + suffix;
+    }
+
+    function animateCounter(node) {
+      if (node.dataset.done === "true") return;
+      node.dataset.done = "true";
+      const target = Number(node.dataset.count || 0);
+      const decimals = Number(node.dataset.decimals || 0);
+      const suffix = node.dataset.suffix || "";
+      const duration = 1400;
+      const start = performance.now();
+
+      function frame(now) {
+        const progressValue = Math.min((now - start) / duration, 1);
+        const eased = 1 - Math.pow(1 - progressValue, 3);
+        node.textContent = formatValue(target * eased, decimals, suffix);
+        if (progressValue < 1) {
+          requestAnimationFrame(frame);
+        } else {
+          node.textContent = formatValue(target, decimals, suffix);
+        }
+      }
+
+      requestAnimationFrame(frame);
+    }
+
+    const observer = new IntersectionObserver((entries) => {
+      entries.forEach((entry) => {
+        if (!entry.isIntersecting) return;
+        const page = entry.target;
+        const index = pages.indexOf(page);
+        pages.forEach((item) => item.classList.remove("is-visible"));
+        page.classList.add("is-visible");
+        dots.forEach((dot, dotIndex) => {
+          dot.classList.toggle("active", dotIndex === index);
+        });
+        page.querySelectorAll("[data-count]").forEach(animateCounter);
+      });
+    }, { threshold: 0.5 });
+
+    pages.forEach((page) => observer.observe(page));
+
+    restartBtn.addEventListener("click", () => {
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    });
+
+    shareBtn.addEventListener("click", async () => {
+      const title = "一封来自西安2030年的明信片";
+      const text = "2030年的西安会给我们什么惊喜？这张未来明信片，写下了更强、更足、更高、更美、更幸福的城市答案。";
+
+      if (navigator.share) {
+        try {
+          await navigator.share({ title, text, url: window.location.href });
+          return;
+        } catch (error) {
+          if (error && error.name === "AbortError") return;
+        }
+      }
+
+      try {
+        await navigator.clipboard.writeText(title + "｜" + text + " " + window.location.href);
+        shareBtn.textContent = "文案已复制";
+        setTimeout(() => {
+          shareBtn.textContent = "分享这张明信片";
+        }, 1800);
+      } catch (error) {
+        shareBtn.textContent = "请手动转发";
+        setTimeout(() => {
+          shareBtn.textContent = "分享这张明信片";
+        }, 1800);
+      }
+    });
+
+    window.addEventListener("load", () => {
+      setTimeout(() => {
+        loading.classList.add("is-hidden");
+      }, 1800);
+    });
+  </script>
+</body>
+</html>
